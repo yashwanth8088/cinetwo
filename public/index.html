@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>CineTwo — Private Velvet Theater</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-velvet: #14080d;
+      --bg-panel: #1f0d15;
+      --bg-card: #2a121c;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.25);
+      --champagne: #f6e7d8;
+      --rose: #e5989b;
+      --muted: #b89aa3;
+      --border: rgba(212, 175, 55, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #280f1a 0%, var(--bg-velvet) 65%);
+      color: var(--champagne);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: box-shadow 0.6s ease;
+    }
+
+    body.candlelight {
+      background: radial-gradient(circle at center, #33131e 0%, #12060a 75%);
+    }
+
+    body.candlelight .screen-frame {
+      box-shadow: 0 0 60px rgba(212, 175, 55, 0.28), 0 0 110px rgba(229, 152, 155, 0.16);
+    }
+
+    h1, h2, h3, .serif { font-family: 'Playfair Display', serif; }
+    .script { font-family: 'Cormorant Garamond', serif; font-style: italic; }
+
+    /* Top Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(20, 8, 13, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    .couple-tag {
+      font-size: 1.05rem;
+      color: var(--rose);
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+      outline: none;
+    }
+
+    .ticket-stub {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border: 1px dashed var(--gold);
+      border-radius: 6px;
+      background: linear-gradient(135deg, rgba(212,175,55,0.14), rgba(42,18,28,0.8));
+      font-size: 0.85rem;
+    }
+
+    .ticket-stub strong { color: var(--gold); letter-spacing: 1px; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .presence-pill {
+      font-size: 0.82rem;
+      color: var(--champagne);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--champagne);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #b88a28, #d4af37);
+      color: #1a0a10;
+      font-weight: 600;
+      border: none;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.1);
+      color: #1a0a10;
+    }
+
+    /* Main Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 18px;
+      padding: 18px 24px;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* Video Column */
+    .controls-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--champagne);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--gold); }
+
+    .screen-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0a0407;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .screen-frame.drag-over {
+      border-color: var(--rose);
+      background: #230d17;
+    }
+
+    .empty-screen {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+    }
+
+    .empty-screen h2 {
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-size: 1.5rem;
+    }
+
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+
+    .reaction-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .floating-emoji {
+      position: absolute;
+      bottom: 12px;
+      font-size: 2rem;
+      animation: floatUp 2.6s ease-out forwards;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(-280px) scale(1.35); opacity: 0; }
+    }
+
+    /* Reaction & Soundboard Bar */
+    .dock {
+      margin-top: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dock-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-right: 4px;
+    }
+
+    .emoji-btn {
+      font-size: 1.15rem;
+      padding: 5px 10px;
+    }
+
+    /* Sidebar (Chat & Watchlist) */
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      height: 620px;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      padding: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom: 2px solid var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .tab-panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tab-panel.active { display: flex; }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      background: var(--bg-card);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .msg.system {
+      background: transparent;
+      border: none;
+      color: var(--rose);
+      font-style: italic;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Watchlist */
+    .watchlist-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .watch-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .watch-item h4 { font-size: 0.95rem; color: var(--champagne); }
+    .watch-item p { font-size: 0.78rem; color: var(--muted); }
+    .hearts { color: var(--rose); cursor: pointer; font-size: 0.9rem; }
+
+    /* Join Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 3, 6, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    }
+
+    .modal h2 { color: var(--gold); margin-bottom: 6px; font-size: 1.7rem; }
+    .modal p { color: var(--muted); margin-bottom: 18px; font-size: 0.92rem; }
+    .modal input { width: 100%; margin-bottom: 12px; }
+    .modal button { width: 100%; padding: 11px; }
+  </style>
+</head>
+<body class="candlelight">
+
+  <!-- Join Theater Modal -->
+  <div class="modal-backdrop" id="joinModal">
+    <div class="modal">
+      <div class="script" style="color: var(--rose); font-size: 1.2rem;">Admit Two</div>
+      <h2>CineTwo</h2>
+      <p>Enter your name and a shared room code to sync your private theater.</p>
+      <input type="text" id="nameInput" placeholder="Your Name (e.g. Hanu)" />
+      <input type="text" id="roomInput" placeholder="Room Code (e.g. LOVE-2026)" value="LOVE-2026" />
+      <button class="primary" id="joinBtn">Enter Velvet Theater</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h1>CineTwo</h1>
+      <div class="couple-tag script" contenteditable="true" title="Click to edit">You &amp; Me</div>
+    </div>
+
+    <div class="ticket-stub">
+      <span>ADMIT TWO</span>
+      <strong id="roomCodeDisplay">LOVE-2026</strong>
+      <button id="copyInviteBtn" style="padding: 3px 9px; font-size: 0.78rem;">Copy Invite</button>
+    </div>
+
+    <div class="header-actions">
+      <div class="presence-pill" id="presenceDisplay">Waiting...</div>
+      <button id="candleBtn">Candlelight: ON</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: Video Theater -->
+    <section>
+      <div class="controls-bar">
+        <input type="text" id="videoUrlInput" placeholder="Paste YouTube link or direct .mp4 URL..." />
+        <button class="primary" id="loadUrlBtn">Load Video</button>
+        <button id="localFileBtn">Local File</button>
+        <input type="file" id="localFileInput" accept="video/*" style="display:none" />
+      </div>
+
+      <div class="screen-frame" id="screenFrame">
+        <div class="empty-screen" id="emptyScreen">
+          <h2>Now Showing: Your Night</h2>
+          <p class="script" style="font-size: 1.2rem; color: var(--rose);">
+            Paste a YouTube link above, or drag &amp; drop a local movie file right onto the screen.
+          </p>
+        </div>
+        <video id="html5Player" controls preload="metadata"></video>
+        <iframe id="ytPlayer"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
+        <div class="reaction-layer" id="reactionLayer"></div>
+      </div>
+
+      <div class="dock">
+        <div class="dock-group">
+          <span class="dock-label">React</span>
+          <button class="emoji-btn" data-emoji="❤️">❤️</button>
+          <button class="emoji-btn" data-emoji="🥰">🥰</button>
+          <button class="emoji-btn" data-emoji="😂">😂</button>
+          <button class="emoji-btn" data-emoji="😭">😭</button>
+          <button class="emoji-btn" data-emoji="🍿">🍿</button>
+          <button class="emoji-btn" data-emoji="✨">✨</button>
+        </div>
+
+        <div class="dock-group">
+          <span class="dock-label">Soundboard</span>
+          <button data-sound="kiss">Kiss Pop</button>
+          <button data-sound="sparkle">Sparkle</button>
+          <button data-sound="dramatic">Dun-Dun</button>
+          <button data-sound="applause">Chime</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Chat & Watchlist -->
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="chatTab">Whisper Chat</button>
+        <button class="tab-btn" data-tab="watchlistTab">Our Watchlist</button>
+      </div>
+
+      <!-- Chat Tab -->
+      <div class="tab-panel active" id="chatTab">
+        <div class="messages" id="messages"></div>
+        <div class="chat-input">
+          <input type="text" id="chatInput" placeholder="Write a note..." />
+          <button class="primary" id="sendChatBtn">Send</button>
+        </div>
+      </div>
+
+      <!-- Watchlist Tab -->
+      <div class="tab-panel" id="watchlistTab">
+        <div style="padding: 12px; display: flex; gap: 6px; border-bottom: 1px solid var(--border);">
+          <input type="text" id="movieTitleInput" placeholder="Add movie or anime..." style="min-width: 0;" />
+          <button class="primary" id="addMovieBtn">Add</button>
+          <button id="rouletteBtn" title="Pick Random">🎲</button>
+        </div>
+        <div class="watchlist-body" id="watchlistBody"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Socket.IO client served automatically by server.js -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let watchlist = [];
+    let isRemoteSync = false;
+
+    // Auto-fill room code from invite URL (?room=XXXX)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('room')) {
+      document.getElementById('roomInput').value = params.get('room').toUpperCase();
+    }
+
+    // Elements
+    const joinModal = document.getElementById('joinModal');
+    const nameInput = document.getElementById('nameInput');
+    const roomInput = document.getElementById('roomInput');
+    const roomCodeDisplay = document.getElementById('roomCodeDisplay');
+    const presenceDisplay = document.getElementById('presenceDisplay');
+    const html5Player = document.getElementById('html5Player');
+    const ytPlayer = document.getElementById('ytPlayer');
+    const emptyScreen = document.getElementById('emptyScreen');
+    const screenFrame = document.getElementById('screenFrame');
+    const reactionLayer = document.getElementById('reactionLayer');
+    const messagesEl = document.getElementById('messages');
+
+    // Join Room
+    document.getElementById('joinBtn').addEventListener('click', () => {
+      const name = nameInput.value.trim() || 'Sweetheart';
+      const roomId = roomInput.value.trim().toUpperCase() || 'LOVE-2026';
+      roomCodeDisplay.textContent = roomId;
+      socket.emit('join-room', { roomId, name });
+      joinModal.style.display = 'none';
+    });
+
+    // Copy Invite Link
+    document.getElementById('copyInviteBtn').addEventListener('click', () => {
+      const url = `${window.location.origin}/?room=${roomCodeDisplay.textContent}`;
+      navigator.clipboard.writeText(url);
+      alert('Invite link copied! Send it to your partner:\n' + url);
+    });
+
+    // Candlelight Toggle
+    document.getElementById('candleBtn').addEventListener('click', (e) => {
+      const on = document.body.classList.toggle('candlelight');
+      e.target.textContent = `Candlelight: ${on ? 'ON' : 'OFF'}`;
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn, .tab-panel').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Extract YouTube ID
+    function getYouTubeId(url) {
+      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function applyVideo(videoData) {
+      if (!videoData || !videoData.src) return;
+      emptyScreen.style.display = 'none';
+      if (videoData.type === 'youtube') {
+        html5Player.pause();
+        html5Player.style.display = 'none';
+        ytPlayer.src = `https://www.youtube-nocookie.com/embed/${videoData.src}?autoplay=1&rel=0&modestbranding=1`;
+        ytPlayer.style.display = 'block';
+      } else if (videoData.type === 'mp4') {
+        ytPlayer.src = '';
+        ytPlayer.style.display = 'none';
+        html5Player.src = videoData.src;
+        html5Player.style.display = 'block';
+      }
+    }
+
+    // Load URL
+    document.getElementById('loadUrlBtn').addEventListener('click', () => {
+      const raw = document.getElementById('videoUrlInput').value.trim();
+      if (!raw) return;
+      const ytId = getYouTubeId(raw);
+      const videoData = ytId ? { type: 'youtube', src: ytId } : { type: 'mp4', src: raw };
+      applyVideo(videoData);
+      socket.emit('load-video', videoData);
+    });
+
+    // Instant Local File Loading + Drag & Drop
+    function loadLocalFile(file) {
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+      applyVideo({ type: 'mp4', src: blobUrl });
+      addMessage({ system: true, text: `Loaded local file: ${file.name} (Both load the same file to sync play/pause!)` });
+    }
+
+    document.getElementById('localFileBtn').addEventListener('click', () => {
+      document.getElementById('localFileInput').click();
+    });
+    document.getElementById('localFileInput').addEventListener('change', (e) => loadLocalFile(e.target.files[0]));
+
+    screenFrame.addEventListener('dragover', (e) => { e.preventDefault(); screenFrame.classList.add('drag-over'); });
+    screenFrame.addEventListener('dragleave', () => screenFrame.classList.remove('drag-over'));
+    screenFrame.addEventListener('drop', (e) => {
+      e.preventDefault();
+      screenFrame.classList.remove('drag-over');
+      loadLocalFile(e.dataTransfer.files[0]);
+    });
+
+    // HTML5 Video Sync (Play, Pause, Seek)
+    html5Player.addEventListener('play', () => {
+      if (!isRemoteSync) socket.emit('video-control', { action: 'play', time: html5Player.currentTime });
+    });
+    html5Player.addEventListener('pause', () => {
+      if (!isRemoteSync) socket.emit('video-control', { action: 'pause', time: html5Player.currentTime });
+    });
+    html5Player.addEventListener('seeked', () => {
+      if (!isRemoteSync) socket.emit('video-control', { action: 'seek', time: html5Player.currentTime });
+    });
+
+    // Floating Reactions
+    function spawnEmoji(emoji) {
+      const el = document.createElement('div');
+      el.className = 'floating-emoji';
+      el.textContent = emoji;
+      el.style.left = (15 + Math.random() * 70) + '%';
+      reactionLayer.appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
+
+    document.querySelectorAll('.emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => socket.emit('reaction', btn.dataset.emoji));
+    });
+
+    // Web Audio API Synthesized Soundboard
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSynth(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'kiss') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(1100, now + 0.09);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now); osc.stop(now + 0.15);
+      } else if (type === 'sparkle') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1174, now + 0.08);
+        osc.frequency.setValueAtTime(1567, now + 0.16);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now); osc.stop(now + 0.42);
+      } else if (type === 'dramatic') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.setValueAtTime(110, now + 0.22);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        osc.start(now); osc.stop(now + 0.68);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(659, now);
+        osc.frequency.setValueAtTime(784, now + 0.12);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now); osc.stop(now + 0.38);
+      }
+    }
+
+    document.querySelectorAll('[data-sound]').forEach(btn => {
+      btn.addEventListener('click', () => socket.emit('sound-effect', btn.dataset.sound));
+    });
+
+    // Chat
+    function addMessage(msg) {
+      const div = document.createElement('div');
+      if (msg.system) {
+        div.className = 'msg system';
+        div.textContent = msg.text;
+      } else {
+        div.className = 'msg';
+        div.innerHTML = `<div class="msg-meta"><span>${msg.sender}</span><span>${msg.time}</span></div><div>${msg.text}</div>`;
+      }
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      if (!input.value.trim()) return;
+      socket.emit('chat-message', input.value);
+      input.value = '';
+    }
+
+    document.getElementById('sendChatBtn').addEventListener('click', sendChat);
+    document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChat();
+    });
+
+    // Watchlist & Date Night Roulette
+    function renderWatchlist() {
+      const body = document.getElementById('watchlistBody');
+      body.innerHTML = '';
+      watchlist.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'watch-item';
+        div.innerHTML = `
+          <div>
+            <h4>${item.title}</h4>
+            <p>${item.note || 'Date night pick'}</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="hearts" title="Click to rate">${'♥'.repeat(item.rating)}${'♡'.repeat(5 - item.rating)}</span>
+            <button style="padding:2px 7px; font-size:0.75rem;">✕</button>
+          </div>
+        `;
+        div.querySelector('.hearts').addEventListener('click', () => {
+          watchlist[idx].rating = (watchlist[idx].rating % 5) + 1;
+          renderWatchlist();
+          socket.emit('update-watchlist', watchlist);
+        });
+        div.querySelector('button').addEventListener('click', () => {
+          watchlist.splice(idx, 1);
+          renderWatchlist();
+          socket.emit('update-watchlist', watchlist);
+        });
+        body.appendChild(div);
+      });
+    }
+
+    document.getElementById('addMovieBtn').addEventListener('click', () => {
+      const input = document.getElementById('movieTitleInput');
+      if (!input.value.trim()) return;
+      watchlist.push({ id: Date.now(), title: input.value.trim(), rating: 5, note: 'Added tonight' });
+      input.value = '';
+      renderWatchlist();
+      socket.emit('update-watchlist', watchlist);
+    });
+
+    document.getElementById('rouletteBtn').addEventListener('click', () => {
+      if (!watchlist.length) return;
+      const pick = watchlist[Math.floor(Math.random() * watchlist.length)];
+      socket.emit('chat-message', `🎲 Date Night Roulette picked: "${pick.title}"!`);
+    });
+
+    // Socket Listeners
+    socket.on('room-state', (state) => {
+      presenceDisplay.textContent = `In Theater: ${state.users.join(' & ')}`;
+      watchlist = state.watchlist || [];
+      renderWatchlist();
+      if (state.video && state.video.src) applyVideo(state.video);
+    });
+
+    socket.on('users-update', (users) => {
+      presenceDisplay.textContent = `In Theater: ${users.join(' & ')}`;
+    });
+
+    socket.on('load-video', (videoData) => applyVideo(videoData));
+
+    socket.on('video-control', ({ action, time }) => {
+      isRemoteSync = true;
+      if (Math.abs(html5Player.currentTime - time) > 0.6) html5Player.currentTime = time;
+      if (action === 'play') html5Player.play().catch(() => {});
+      if (action === 'pause') html5Player.pause();
+      setTimeout(() => { isRemoteSync = false; }, 250);
+    });
+
+    socket.on('reaction', ({ emoji }) => spawnEmoji(emoji));
+    socket.on('sound-effect', ({ soundId }) => playSynth(soundId));
+    socket.on('chat-message', (msg) => addMessage(msg));
+    socket.on('watchlist-updated', (updated) => { watchlist = updated; renderWatchlist(); });
+  </script>
+</body>
+</html>
